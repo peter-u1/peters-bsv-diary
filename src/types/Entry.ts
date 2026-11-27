@@ -53,3 +53,18 @@ export const photosOf = (entry: Entry): EntryPhoto[] =>
     : entry.photo
       ? [entry.photo]
       : [];
+const WOCHENTAGE = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+
+/** "27.11.2026, 14:10:00" → "Fr, 27.11.2026, 14:10:00" (nur für die Anzeige, gespeichert bleibt das Datum ohne Tag) */
+export const withWeekday = (date: string): string => {
+  const match = date.match(/(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})/);
+
+  if (!match) {
+    return date;
+  }
+
+  const [, day, month, year] = match;
+  const weekday = new Date(Number(year), Number(month) - 1, Number(day)).getDay();
+
+  return `${WOCHENTAGE[weekday]}, ${date}`;
+};

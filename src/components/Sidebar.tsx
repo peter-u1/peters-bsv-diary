@@ -1,4 +1,4 @@
-import { photosOf } from "../types/Entry";
+import { photosOf, withWeekday } from "../types/Entry";
 import type { Entry } from "../types/Entry";
 
 type SidebarProps = {
@@ -32,7 +32,7 @@ function Sidebar({ entries, selectedId, onSelect, onNew }: SidebarProps) {
               onClick={() => onSelect(entry)}
             >
               <span className="entry-head">
-                <strong>{entry.createdAt}</strong>
+                <strong>{withWeekday(entry.createdAt)}</strong>
                 {entry.synced ? (
                   <span className="badge synced" title="Auf BSV gespeichert">
                     ✓ BSV

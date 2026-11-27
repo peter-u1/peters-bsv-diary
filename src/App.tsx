@@ -9,6 +9,7 @@ import {
   MAX_AUDIOS,
   MAX_PHOTOS,
   photosOf,
+  withWeekday,
 } from "./types/Entry";
 import type { Diary, Entry, EntryAudio, EntryPhoto } from "./types/Entry";
 
@@ -92,8 +93,15 @@ const storeRememberedPassword = (password: string | null) => {
 
 /* ---------- Diktieren (Spracherkennung des Browsers) ---------- */
 
+// In App-Browsern wie dem BSV Browser am iPhone ist die Spracherkennung
+// zwar vorhanden, funktioniert aber nicht – dort hilft nur die
+// Mikrofon-Taste der Tastatur.
+const inAppBrowser =
+  typeof window !== "undefined" &&
+  typeof (window as any).ReactNativeWebView?.postMessage === "function";
+
 const SpeechRecognitionClass: (new () => any) | undefined =
-  typeof window !== "undefined"
+  typeof window !== "undefined" && !inAppBrowser
     ? ((window as any).SpeechRecognition ??
       (window as any).webkitSpeechRecognition)
     : undefined;
@@ -488,8 +496,8 @@ function App() {
 
       setStatus(
         event.error === "not-allowed" || event.error === "service-not-allowed"
-          ? "Diktat-Fehler: kein Zugriff auf Mikrofon oder Spracherkennung – bitte in den Einstellungen erlauben."
-          : `Diktat-Fehler: ${event.error}`
+          ? "Diktieren ist in diesem Browser nicht erlaubt – bitte ins Textfeld tippen und die Mikrofon-Taste der Tastatur verwenden."
+          : `Diktat-Fehler: ${event.error} – alternativ die Mikrofon-Taste der Tastatur verwenden.`
       );
     };
 
@@ -967,9 +975,9 @@ function App() {
 
           {selectedEntry && (
             <p className="meta">
-              Erstellt: {selectedEntry.createdAt}
+              Erstellt: {withWeekday(selectedEntry.createdAt)}
               {selectedEntry.updatedAt &&
-                ` · Bearbeitet: ${selectedEntry.updatedAt}`}
+                ` · Bearbeitet: ${withWeekday(selectedEntry.updatedAt)}`}
               {" · "}
               {selectedEntry.synced ? "auf BSV ✓" : "noch nicht auf BSV"}
             </p>
@@ -1044,8 +1052,8 @@ function App() {
               </button>
             ) : (
               <span className="hint">
-                Diktieren: ins Textfeld tippen und die Mikrofon-Taste der
-                Tastatur verwenden.
+                🎤 Diktieren: ins Textfeld tippen und die Mikrofon-Taste
+                unten rechts auf der Tastatur verwenden.
               </span>
             )}
           </div>
